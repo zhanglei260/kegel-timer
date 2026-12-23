@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr" data-theme="sakura">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffd9e6">
+<title>小小训练节拍器</title>
+<!-- 社交平台/微信分享卡片（部署后把 your-domain 换成真实域名，cover.png 换成公网封面图地址） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="小小训练节拍器">
+<meta property="og:description" content="科学节奏引导 · 多语言语音倒数 · 自动记录每日训练 · 马卡龙配色">
+<meta property="og:image" content="https://zhanglei260.github.io/kegel-timer/cover.png">
+<meta property="og:url" content="https://zhanglei260.github.io/kegel-timer/">
+<meta property="og:site_name" content="小小训练节拍器">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="小小训练节拍器">
+<meta name="twitter:description" content="科学节奏引导 · 多语言语音倒数 · 自动记录每日训练">
+<meta name="twitter:image" content="https://zhanglei260.github.io/kegel-timer/cover.png">
+<meta name="format-detection" content="telephone=no">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
+  [data-theme='sakura']{--bg1:#ffd9e6;--bg2:#ffe4d6;--bg3:#fff3e4;--ink:#4a3b42;--ink2:#8b7a82;--accent:#ff8fab;--accent-d:#e56f8e;--gold:#c98a12;--warn:#e8963c;--relaxc:#2fb8a6;--card:rgba(255,255,255,.6);--line:rgba(60,40,50,.12);--track:rgba(60,40,50,.10);--btn-t:#ffffff}
+  [data-theme='lemon']{--bg1:#fff3c4;--bg2:#ffe9c0;--bg3:#ffdfae;--ink:#5a5040;--ink2:#93866e;--accent:#f0a92e;--accent-d:#d18700;--gold:#b07f0a;--warn:#e8963c;--relaxc:#2fb8a6;--card:rgba(255,255,255,.6);--line:rgba(60,40,50,.12);--track:rgba(60,40,50,.10);--btn-t:#ffffff}
+  [data-theme='mint']{--bg1:#d2f2e3;--bg2:#e2f7ea;--bg3:#eefaf2;--ink:#35564a;--ink2:#6f9588;--accent:#2bb98f;--accent-d:#1f9a74;--gold:#b07f0a;--warn:#e8963c;--relaxc:#2fb8a6;--card:rgba(255,255,255,.6);--line:rgba(60,40,50,.12);--track:rgba(60,40,50,.10);--btn-t:#ffffff}
+  [data-theme='blueberry']{--bg1:#e4dbf9;--bg2:#e2e4fa;--bg3:#dbe7f9;--ink:#474058;--ink2:#837da0;--accent:#8b6fd0;--accent-d:#7157b8;--gold:#b07f0a;--warn:#e8963c;--relaxc:#2fb8a6;--card:rgba(255,255,255,.6);--line:rgba(60,40,50,.12);--track:rgba(60,40,50,.10);--btn-t:#ffffff}
+  [data-theme='peach']{--bg1:#ffdfc9;--bg2:#ffdcd0;--bg3:#ffd3d9;--ink:#5c4542;--ink2:#a07f7a;--accent:#f07f52;--accent-d:#d8632f;--gold:#c98a12;--warn:#e8963c;--relaxc:#2fb8a6;--card:rgba(255,255,255,.6);--line:rgba(60,40,50,.12);--track:rgba(60,40,50,.10);--btn-t:#ffffff}
+  [data-theme='sea']{--bg1:#d2ecf7;--bg2:#d9f0ef;--bg3:#def5f1;--ink:#355058;--ink2:#70929c;--accent:#3d9ec0;--accent-d:#2b7f9e;--gold:#b07f0a;--warn:#e8963c;--relaxc:#2fb8a6;--card:rgba(255,255,255,.6);--line:rgba(60,40,50,.12);--track:rgba(60,40,50,.10);--btn-t:#ffffff}
+  [data-theme='midnight']{--bg1:#10202e;--bg2:#16303f;--bg3:#123a3a;--ink:#eaf4f4;--ink2:#8fb3b8;--accent:#4fd1c5;--accent-d:#38a89d;--gold:#f6e05e;--warn:#f6ad55;--relaxc:#4fd1c5;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.10);--track:rgba(255,255,255,.10);--btn-t:#06282c}
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans Arabic", sans-serif;
+    background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+             calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    transition: background 0.5s, color 0.3s;
+  }
+  .wrap { margin: auto 0; width: 100%; max-width: 420px;
+          display: flex; flex-direction: column; align-items: center; }
+
+  h1 { font-size: 21px; font-weight: 600; letter-spacing: 2px; text-align: center; }
+  .sub { font-size: 14px; color: var(--ink2); margin-top: 6px; text-align: center; }
+
+  .topbar { margin-top: 12px; width: 100%; display: flex; gap: 10px;
+            align-items: center; justify-content: center; flex-wrap: wrap; }
+  #langSel { height: 44px; min-width: 136px; border-radius: 12px; border: 1px solid var(--line);
+             background: var(--card); color: var(--ink); font-size: 15px; padding: 0 12px;
+             touch-action: manipulation; }
+  .dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+  .dotBtn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+            background: none; border: none; cursor: pointer; touch-action: manipulation; }
+  .dotBtn i { width: 26px; height: 26px; border-radius: 50%; display: block;
+              border: 2px solid rgba(255,255,255,.75); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+  .dotBtn.sel i { outline: 3px solid var(--accent-d); outline-offset: 2px; }
+
+  .stage { margin-top: 14px; width: min(72vw, 300px); height: min(72vw, 300px);
+           position: relative; display: flex; align-items: center; justify-content: center; }
+  .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+  .ring .track { stroke: var(--track); }
+  .ring .prog  { stroke: var(--relaxc); transition: stroke 0.4s; }
+  .ring .prog.contract { stroke: var(--warn); }
+  .core { text-align: center; z-index: 2; }
+  .phase { font-size: 25px; font-weight: 700; letter-spacing: 6px; }
+  .phase.contract { color: var(--warn); }
+  .phase.relax { color: var(--relaxc); }
+  .phase.idle { color: var(--ink2); }
+  .phase.done { color: var(--gold); letter-spacing: 3px; }
+  .count { font-size: 58px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .hint { font-size: 14px; color: var(--ink2); margin-top: 4px; max-width: 260px; margin-inline: auto; }
+
+  .stats { margin-top: 14px; display: flex; gap: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 10px 20px; text-align: center; min-width: 104px; }
+  .stat .v { font-size: 27px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 13px; color: var(--ink2); margin-top: 3px; }
+
+  .today { margin-top: 10px; font-size: 14px; color: var(--ink2); text-align: center;
+           background: var(--card); border: 1px solid var(--line);
+           border-radius: 12px; padding: 8px 16px; }
+  .today b { color: var(--accent-d); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .progress { margin-top: 10px; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  @media (min-width: 520px) { .progress { flex-direction: row; } }
+  .card { flex: 1 1 0; min-width: 0; background: var(--card); border: 1px solid var(--line);
+          border-radius: 12px; padding: 10px 14px; }
+  .card .cap { font-size: 13px; color: var(--ink2); text-align: center; margin-bottom: 8px; }
+  .card .num { font-size: 22px; font-weight: 700; color: var(--accent-d); text-align: center; font-variant-numeric: tabular-nums; }
+  .card .num small { font-size: 12px; color: var(--ink2); font-weight: 400; margin-inline: 2px; }
+  .flames { display: flex; justify-content: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .flame { width: 24px; height: 24px; border-radius: 7px; font-size: 12px; line-height: 24px;
+           text-align: center; background: var(--track); color: var(--ink2); }
+  .flame.on { background: var(--accent); color: var(--btn-t); }
+  .flame.today { outline: 2px solid var(--accent-d); }
+  .wkbar { font-size: 13px; color: var(--ink2); text-align: center; margin-top: 8px; }
+  .wkbar b { color: var(--accent-d); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .settings { margin-top: 14px; width: 100%; display: flex; flex-direction: column; gap: 10px;
+              align-items: stretch; background: var(--card); border-radius: 14px; padding: 12px 14px;
+              border: 1px solid var(--line); }
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .set .lab { flex: 1 1 auto; text-align: start; font-size: 13px; color: var(--ink2); }
+  .stepper { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+  @media (min-width: 520px) {
+    .settings { flex-direction: row; gap: 14px; align-items: center; }
+    .set { flex-direction: column; align-items: center; text-align: center; flex: 1 1 0; }
+    .set .lab { text-align: center; }
+  }
+  .stepper button { width: 44px; height: 44px; border-radius: 50%; border: none;
+                    background: var(--accent); color: var(--btn-t);
+                    font-size: 22px; line-height: 1; cursor: pointer; touch-action: manipulation; }
+  .stepper button:active { transform: scale(0.92); }
+  .stepper .val { font-size: 19px; font-weight: 700; min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  .sound { margin-top: 12px; font-size: 14px; color: var(--ink2); display: flex; gap: 14px;
+           flex-wrap: wrap; justify-content: center; }
+  .sound label { display: flex; align-items: center; gap: 6px; cursor: pointer; min-height: 36px; }
+  .sound input { width: 18px; height: 18px; }
+
+  .btns { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn { border: none; border-radius: 999px; cursor: pointer; font-size: 18px; font-weight: 600;
+         letter-spacing: 2px; padding: 15px 34px; min-height: 48px;
+         touch-action: manipulation; -webkit-tap-highlight-color: rgba(0,0,0,.1);
+         user-select: none; transition: transform 0.1s; }
+  .btn:active { transform: scale(0.96); }
+  .btn-main { background: linear-gradient(135deg, var(--accent), var(--accent-d)); color: var(--btn-t); }
+  .btn-pause { background: linear-gradient(135deg, #f6ad55, #dd8f3a); color: #3b2205; }
+  .btn-stop { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .disabled { opacity: 0.45; pointer-events: none; }
+
+  .done { color: var(--gold); font-size: 15px; font-weight: 600; min-height: 22px;
+          margin-top: 12px; text-align: center; line-height: 1.5; }
+  .goal { margin-top: 12px; font-size: 13px; color: var(--ink2); text-align: center; line-height: 1.7; }
+
+  #posterModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.68);
+                 z-index: 999; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #posterModal .inner { max-width: 420px; margin: 0 auto; padding: 14px 14px 34px; }
+  #posterModal .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+  #posterModal .head span { color: #fff; font-size: 15px; line-height: 1.5; }
+  #posterClose { background: rgba(255,255,255,.22); border: none; color: #fff; font-size: 22px;
+                 width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto; cursor: pointer;
+                 touch-action: manipulation; line-height: 1; }
+  #posterImg { width: 100%; border-radius: 18px; display: block;
+               -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+  #posterDownload { display: block; text-align: center; background: #fff; color: #4a3b42;
+                    padding: 15px; border-radius: 14px; margin-top: 12px; text-decoration: none;
+                    font-size: 16px; font-weight: 600; min-height: 48px; touch-action: manipulation; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 id="tTitle"></h1>
+    <div class="sub" id="tSub"></div>
+
+    <div class="topbar">
+      <select id="langSel" aria-label="Language">
+        <option value="zh">简体中文</option>
+        <option value="zt">繁體中文</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+        <option value="ar">العربية</option>
+      </select>
+      <div class="dots" id="themeDots"></div>
+    </div>
+
+    <div class="stage">
+      <svg class="ring" viewBox="0 0 200 200">
+        <circle class="track" cx="100" cy="100" r="88"></circle>
+        <circle class="prog" id="prog" cx="100" cy="100" r="88"></circle>
+      </svg>
+      <div class="core">
+        <div class="phase idle" id="phase"></div>
+        <div class="count" id="count">0</div>
+        <div class="hint" id="hint"></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="reps">0</div><div class="l" id="statRepsL"></div></div>
+      <div class="stat"><div class="v" id="elapsed">00:00</div><div class="l" id="statTimeL"></div></div>
+    </div>
+
+    <div class="today" id="todayLine"></div>
+
+    <div class="progress">
+      <div class="card">
+        <div class="cap" id="streakCap"></div>
+        <div class="num"><span id="streakV">0</span><small id="unitDay"></small></div>
+        <div class="flames" id="flames"></div>
+      </div>
+      <div class="card">
+        <div class="cap" id="weekCap"></div>
+        <div class="num"><span id="wkV">0</span><small id="wkU1"></small> · <span id="wkS">0</span><small id="wkU2"></small></div>
+        <div class="wkbar" id="wkbar"></div>
+      </div>
+    </div>
+
+    <div class="settings" id="settings">
+      <div class="set">
+        <div class="lab" id="labC"></div>
+        <div class="stepper">
+          <button onclick="adj('c',-1)" aria-label="-">-</button>
+          <span class="val" id="cVal">5</span>
+          <button onclick="adj('c',1)" aria-label="+">+</button>
+        </div>
+      </div>
+      <div class="set">
+        <div class="lab" id="labR"></div>
+        <div class="stepper">
+          <button onclick="adj('r',-1)" aria-label="-">-</button>
+          <span class="val" id="rVal">10</span>
+          <button onclick="adj('r',1)" aria-label="+">+</button>
+        </div>
+      </div>
+      <div class="set">
+        <div class="lab" id="labG"></div>
+        <div class="stepper">
+          <button onclick="adj('g',-5)" aria-label="-5">-</button>
+          <span class="val" id="gVal">15</span>
+          <button onclick="adj('g',5)" aria-label="+5">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sound">
+      <label><input type="checkbox" id="beep" checked><span id="labBeep"></span></label>
+      <label><input type="checkbox" id="vib" checked><span id="labVib"></span></label>
+      <label><input type="checkbox" id="tick3" checked><span id="labTick"></span></label>
+      <label><input type="checkbox" id="voice" checked><span id="labVoice"></span></label>
+    </div>
+
+    <div class="btns">
+      <button class="btn btn-main" id="mainBtn" onclick="mainClick()"></button>
+      <button class="btn btn-share disabled" id="shareBtn"></button>
+      <button class="btn btn-stop disabled" id="stopBtn" onclick="stopClick()"></button>
+    </div>
+    <div class="done" id="doneMsg"></div>
+
+    <div class="goal" id="goalTip"></div>
+  </div>
+
+  <canvas id="posterCanvas" style="display:none"></canvas>
+
+  <div id="posterModal">
+    <div class="inner">
+      <div class="head">
+        <span id="pHintTop"></span>
+        <button id="posterClose" type="button" aria-label="close">&#215;</button>
+      </div>
+      <img id="posterImg" alt="training poster" />
+      <a id="posterDownload" href="#" download="kegel-poster.png"></a>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var I18N = {"zh": {"title": "小小训练节拍器", "sub": "跟着节奏：收紧 - 保持 - 彻底放松", "phReady": "准备", "phContract": "收 紧", "phRelax": "放 松", "phPaused": "已暂停", "phDone": "完成", "hintIdle": "点击开始后先做 3 秒准备", "hintReady": "调整坐姿，排空膀胱", "hintPaused": "点击下方按钮继续", "hintContract": "收缩盆底肌，正常呼吸不憋气", "hintRelax": "彻底放松，感受肌肉松开", "hintDone": "目标达成", "statReps": "完成次数（次）", "statTime": "本次时长", "todayTpl": "今日累计：{c} 次 · {s} 组", "streak": "连续打卡", "unitDay": "天", "weekCap": "本周小结（周一起算）", "wkUnitT": "次", "wkUnitS": "组", "wkTpl": "本周已练 {d} 天 · 目标 {g} 天", "setC": "收缩保持（秒）", "setR": "放松休息（秒）", "setG": "目标次数", "unlimited": "不限", "optBeep": "声音提示", "optVib": "震动提示", "optTick": "末3秒滴答", "optVoice": "语音引导", "btnStart": "开始", "btnPause": "暂停", "btnResume": "继续", "btnStop": "结束", "btnAgain": "再来一组", "btnShare": "分享", "doneTpl": "目标达成！本次共完成 {n} 次，做得很好。要再来一组，还是结束休息？", "stopTpl": "已结束，本次共完成 {n} 次，已计入今日记录", "tips": "建议：每次训练 15~30 分钟、每天 2~3 组；坚持每日打卡可累积连续天数，达成目标会自动暂停提醒你。进度记录保存在本机，次日自动重置今日计数。", "spReady": "准备开始", "spContract": "开始收缩", "spRelax": "开始放松", "spGood": "很好，你已完成 {n} 次", "pSession": "本次完成", "pToday": "今日累计", "pStreak": "连续打卡", "pWeek": "本周累计", "pFoot": "长按图片保存 · 分享给朋友", "pHint": "长按下方图片保存到相册，再打开微信发送", "pDown": "点我下载图片", "WD": ["一", "二", "三", "四", "五", "六", "日"], "Q": ["坚持就是胜利", "身体会记住你的努力", "每一天都在变好", "自律带来自由", "小步前进也是前进"]}, "zt": {"title": "凱格爾訓練節拍器", "sub": "跟著節奏：收緊 - 保持 - 徹底放鬆", "phReady": "準備", "phContract": "收 緊", "phRelax": "放 鬆", "phPaused": "已暫停", "phDone": "完成", "hintIdle": "點擊開始後先做 3 秒準備", "hintReady": "調整坐姿，排空膀胱", "hintPaused": "點擊下方按鈕繼續", "hintContract": "收縮盆底肌，正常呼吸不憋氣", "hintRelax": "徹底放鬆，感受肌肉鬆開", "hintDone": "目標達成", "statReps": "完成次數（次）", "statTime": "本次時長", "todayTpl": "今日累計：{c} 次 · {s} 組", "streak": "連續打卡", "unitDay": "天", "weekCap": "本週小結（週一起算）", "wkUnitT": "次", "wkUnitS": "組", "wkTpl": "本週已練 {d} 天 · 目標 {g} 天", "setC": "收縮保持（秒）", "setR": "放鬆休息（秒）", "setG": "目標次數", "unlimited": "不限", "optBeep": "聲音提示", "optVib": "震動提示", "optTick": "末3秒滴答", "optVoice": "語音引導", "btnStart": "開始", "btnPause": "暫停", "btnResume": "繼續", "btnStop": "結束", "btnAgain": "再來一組", "btnShare": "分享", "doneTpl": "目標達成！本次共完成 {n} 次，做得很好。要再來一組，還是結束休息？", "stopTpl": "已結束，本次共完成 {n} 次，已計入今日記錄", "tips": "建議：每次訓練 15~30 分鐘、每天 2~3 組；堅持每日打卡可累積連續天數，達成目標會自動暫停提醒你。進度記錄保存在本機，次日自動重置今日計數。", "spReady": "準備開始", "spContract": "開始收縮", "spRelax": "開始放鬆", "spGood": "很好，你已完成 {n} 次", "pSession": "本次完成", "pToday": "今日累計", "pStreak": "連續打卡", "pWeek": "本週累計", "pFoot": "長按圖片保存 · 分享給朋友", "pHint": "長按下方圖片保存到相冊，再打開微信發送", "pDown": "點我下載圖片", "WD": ["一", "二", "三", "四", "五", "六", "日"], "Q": ["堅持就是勝利", "身體會記住你的努力", "每一天都在變好", "自律帶來自由", "小步前進也是前進"]}, "en": {"title": "Kegel Trainer", "sub": "Follow the rhythm: tighten - hold - fully relax", "phReady": "Ready", "phContract": "TIGHTEN", "phRelax": "RELAX", "phPaused": "Paused", "phDone": "Done", "hintIdle": "Tap start for a 3-second warm-up", "hintReady": "Adjust posture, empty your bladder", "hintPaused": "Tap the button below to continue", "hintContract": "Squeeze pelvic floor, breathe normally", "hintRelax": "Relax fully, feel the muscle release", "hintDone": "Goal reached", "statReps": "Reps done", "statTime": "Duration", "todayTpl": "Today: {c} reps · {s} sets", "streak": "Streak", "unitDay": "days", "weekCap": "This week (from Mon)", "wkUnitT": "reps", "wkUnitS": "sets", "wkTpl": "Trained {d} days · goal {g} days", "setC": "Contract (s)", "setR": "Relax (s)", "setG": "Goal", "unlimited": "No limit", "optBeep": "Beep", "optVib": "Vibration", "optTick": "Last-3s ticks", "optVoice": "Voice guide", "btnStart": "Start", "btnPause": "Pause", "btnResume": "Resume", "btnStop": "Stop", "btnAgain": "Another set", "btnShare": "Share", "doneTpl": "Goal reached! You completed {n} reps. Well done. Another set or take a break?", "stopTpl": "Session ended, {n} reps completed and saved to today's record", "tips": "Tips: train 15-30 minutes, 2-3 sets a day; keep a daily streak to build your streak days. Progress is stored on this device and the daily count resets each morning.", "spReady": "Ready, go", "spContract": "Squeeze", "spRelax": "Relax", "spGood": "Good, you have completed {n} reps", "pSession": "This session", "pToday": "Today", "pStreak": "Streak", "pWeek": "This week", "pFoot": "Long-press image to save · Share with friends", "pHint": "Long-press the image below to save it, then send it via WeChat", "pDown": "Tap to download image", "WD": ["M", "T", "W", "T", "F", "S", "S"], "Q": ["Consistency wins", "Your body remembers the effort", "Better every day", "Discipline is freedom", "Small steps still move forward"]}, "fr": {"title": "Métronome de Kegel", "sub": "Suivez le rythme : contracter - maintenir - relâcher", "phReady": "Prêt", "phContract": "CONTRACTER", "phRelax": "RELÂCHER", "phPaused": "Pause", "phDone": "Terminé", "hintIdle": "Appuyez sur Démarrer pour 3 s de préparation", "hintReady": "Ajustez la posture, videz la vessie", "hintPaused": "Appuyez sur le bouton ci-dessous", "hintContract": "Contractez le plancher pelvien, respirez normalement", "hintRelax": "Relâchez complètement, sentez le muscle se détendre", "hintDone": "Objectif atteint", "statReps": "Répétitions", "statTime": "Durée", "todayTpl": "Aujourd'hui : {c} rép. · {s} séries", "streak": "Série", "unitDay": "jours", "weekCap": "Cette semaine (lun.)", "wkUnitT": "rép.", "wkUnitS": "séries", "wkTpl": "{d} jours entraînés · objectif {g}", "setC": "Contracter (s)", "setR": "Relâcher (s)", "setG": "Objectif", "unlimited": "Illimité", "optBeep": "Son", "optVib": "Vibration", "optTick": "Tic-tac 3 s", "optVoice": "Voix guide", "btnStart": "Démarrer", "btnPause": "Pause", "btnResume": "Reprendre", "btnStop": "Fin", "btnAgain": "Encore une série", "btnShare": "Partager", "doneTpl": "Objectif atteint ! {n} répétitions effectuées. Bien joué. Encore une série ou une pause ?", "stopTpl": "Séance terminée, {n} répétitions enregistrées pour aujourd'hui", "tips": "Conseils : entraînez-vous 15 à 30 minutes, 2 à 3 séries par jour ; la régularité fait la série. Les données sont enregistrées sur cet appareil, le compteur du jour se remet à zéro chaque matin.", "spReady": "Prêt, c'est parti", "spContract": "Contractez", "spRelax": "Relâchez", "spGood": "Bien, vous avez terminé {n} répétitions", "pSession": "Cette séance", "pToday": "Aujourd'hui", "pStreak": "Série", "pWeek": "Cette semaine", "pFoot": "Appui long pour enregistrer · Partager", "pHint": "Appui long sur l'image pour l'enregistrer, puis envoyez-la via WeChat", "pDown": "Télécharger l'image", "WD": ["L", "M", "M", "J", "V", "S", "D"], "Q": ["La constance vainc", "Votre corps s'en souvient", "Mieux chaque jour", "La discipline rend libre", "Chaque pas compte"]}, "ru": {"title": "Метроном Кегеля", "sub": "Следуйте ритму: сжать - удержать - полностью расслабиться", "phReady": "Готов", "phContract": "СЖАТИЕ", "phRelax": "РАССЛАБЛЕНИЕ", "phPaused": "Пауза", "phDone": "Цель", "hintIdle": "Нажмите «Старт» — будет 3 секунды подготовки", "hintReady": "Примите позу, опорожните мочевой пузырь", "hintPaused": "Нажмите кнопку ниже, чтобы продолжить", "hintContract": "Сжимайте мышцы тазового дна, дышите ровно", "hintRelax": "Полностью расслабьтесь, почувствуйте отпускание", "hintDone": "Цель достигнута", "statReps": "Повторов", "statTime": "Время", "todayTpl": "Сегодня: {c} повт. · {s} подходов", "streak": "Серия", "unitDay": "дней", "weekCap": "Эта неделя (с пн.)", "wkUnitT": "повт.", "wkUnitS": "подх.", "wkTpl": "Тренировок {d} · цель {g}", "setC": "Сжатие (с)", "setR": "Отдых (с)", "setG": "Цель", "unlimited": "Без лимита", "optBeep": "Звук", "optVib": "Вибрация", "optTick": "Отсчёт 3 с", "optVoice": "Голос", "btnStart": "Старт", "btnPause": "Пауза", "btnResume": "Дальше", "btnStop": "Стоп", "btnAgain": "Ещё подход", "btnShare": "Поделиться", "doneTpl": "Цель достигнута! Выполнено {n} повторов. Отлично. Ещё подход или отдых?", "stopTpl": "Тренировка завершена, {n} повторов записано в сегодняшний счёт", "tips": "Совет: тренируйтесь 15-30 минут, 2-3 подхода в день; ежедневные тренировки формируют серию. Данные хранятся на этом устройстве, счётчик дня сбрасывается каждое утро.", "spReady": "Приготовьтесь", "spContract": "Сжимаем", "spRelax": "Расслабляемся", "spGood": "Отлично, вы выполнили {n} повторов", "pSession": "Тренировка", "pToday": "Сегодня", "pStreak": "Серия", "pWeek": "Неделя", "pFoot": "Удерживайте, чтобы сохранить · Поделиться", "pHint": "Удерживайте изображение, чтобы сохранить, затем отправьте через WeChat", "pDown": "Скачать изображение", "WD": ["П", "В", "С", "Ч", "П", "С", "В"], "Q": ["Настойчивость побеждает", "Тело запомнит усилие", "Каждый день лучше", "Дисциплина — это свобода", "Маленький шаг — тоже шаг"]}, "es": {"title": "Metrónomo de Kegel", "sub": "Sigue el ritmo: contraer - mantener - relajar", "phReady": "Listo", "phContract": "CONTRAER", "phRelax": "RELAJAR", "phPaused": "Pausa", "phDone": "Hecho", "hintIdle": "Pulsa iniciar: 3 s de preparación", "hintReady": "Ajusta la postura, vacía la vejiga", "hintPaused": "Pulsa el botón para continuar", "hintContract": "Contrae el suelo pélvico, respira normal", "hintRelax": "Relaja del todo, siente la liberación", "hintDone": "Objetivo cumplido", "statReps": "Repeticiones", "statTime": "Duración", "todayTpl": "Hoy: {c} rep. · {s} series", "streak": "Racha", "unitDay": "días", "weekCap": "Esta semana (lun.)", "wkUnitT": "rep.", "wkUnitS": "series", "wkTpl": "{d} días entrenados · objetivo {g}", "setC": "Contraer (s)", "setR": "Relajar (s)", "setG": "Objetivo", "unlimited": "Sin límite", "optBeep": "Sonido", "optVib": "Vibración", "optTick": "Tictac 3 s", "optVoice": "Voz guía", "btnStart": "Iniciar", "btnPause": "Pausa", "btnResume": "Seguir", "btnStop": "Fin", "btnAgain": "Otra serie", "btnShare": "Compartir", "doneTpl": "¡Objetivo cumplido! {n} repeticiones. Muy bien. ¿Otra serie o descanso?", "stopTpl": "Sesión terminada, {n} repeticiones guardadas en el registro de hoy", "tips": "Consejo: entrena 15-30 minutos, 2-3 series al día; la constancia construye tu racha. Los datos se guardan en este dispositivo y el contador diario se reinicia cada mañana.", "spReady": "Preparados", "spContract": "Contraer", "spRelax": "Relajar", "spGood": "Muy bien, has completado {n} repeticiones", "pSession": "Esta sesión", "pToday": "Hoy", "pStreak": "Racha", "pWeek": "Semana", "pFoot": "Mantén pulsado para guardar · Compartir", "pHint": "Mantén pulsada la imagen para guardarla y envíala por WeChat", "pDown": "Descargar imagen", "WD": ["L", "M", "X", "J", "V", "S", "D"], "Q": ["La constancia gana", "Tu cuerpo recuerda el esfuerzo", "Mejor cada día", "La disciplina es libertad", "Cada paso cuenta"]}, "ar": {"title": "عدّاد تمارين كيغل", "sub": "اتبع الإيقاع: شد - ثبات - استرخاء كامل", "phReady": "استعداد", "phContract": "شدّ", "phRelax": "استرخاء", "phPaused": "إيقاف مؤقت", "phDone": "تم", "hintIdle": "اضغط ابدأ لثلاث ثوانٍ تحضير", "hintReady": "اضبط وضعية الجلوس وأفرغ المثانة", "hintPaused": "اضغط الزر أدناه للمتابعة", "hintContract": "اشدّ عضلات الحوض وتنفّس بشكل طبيعي", "hintRelax": "استرخِ تماماً واشعر بفكّ العضلة", "hintDone": "تم تحقيق الهدف", "statReps": "التكرارات", "statTime": "المدة", "todayTpl": "اليوم: {c} تكرار · {s} جولات", "streak": "أيام متتالية", "unitDay": "يوم", "weekCap": "ملخص الأسبوع (من الاثنين)", "wkUnitT": "تكرار", "wkUnitS": "جولات", "wkTpl": "تمرنت {d} أيام · الهدف {g}", "setC": "مدة الشدّ (ث)", "setR": "مدة الاسترخاء (ث)", "setG": "الهدف", "unlimited": "بلا حد", "optBeep": "صوت", "optVib": "اهتزاز", "optTick": "ثلاث ثوانٍ أخيرة", "optVoice": "إرشاد صوتي", "btnStart": "ابدأ", "btnPause": "إيقاف", "btnResume": "متابعة", "btnStop": "إنهاء", "btnAgain": "جولة أخرى", "btnShare": "مشاركة", "doneTpl": "تحقق الهدف! أكملت {n} تكراراً. أحسنت. جولة أخرى أم راحة؟", "stopTpl": "انتهت الجلسة، تم تسجيل {n} تكراراً في سجل اليوم", "tips": "نصيحة: تدرّب من 15 إلى 30 دقيقة، جولتين إلى 3 يومياً؛ المواظمة تبني أيامك المتتالية. تُحفظ البيانات على هذا الجهاز ويُعاد ضبط عدّاد اليوم كل صباح.", "spReady": "استعد للبدء", "spContract": "ابدأ الشدّ", "spRelax": "ابدأ الاسترخاء", "spGood": "أحسنت، أكملت {n} تكراراً", "pSession": "هذه الجلسة", "pToday": "اليوم", "pStreak": "متتالية", "pWeek": "الأسبوع", "pFoot": "اضغط مطولاً لحفظ الصورة · شاركها", "pHint": "اضغط مطولاً على الصورة لحفظها ثم أرسلها عبر WeChat", "pDown": "تنزيل الصورة", "WD": ["ن", "ث", "ر", "خ", "ج", "س", "ح"], "Q": ["المثابرة تنجح", "جسمك يتذكر الجهد", "كل يوم أفضل", "الانضباط حرية", "خطوة صغيرة تبقى تقدماً"]}};
+  var TH = {"sakura": {"s1": "#ffd9e6", "s2": "#fff3e4", "pr": "#ff8fab", "pd": "#e56f8e", "deep": "#4a3b42", "ink2": "#8b7a82"}, "lemon": {"s1": "#fff3c4", "s2": "#ffdfae", "pr": "#f0a92e", "pd": "#d18700", "deep": "#5a5040", "ink2": "#93866e"}, "mint": {"s1": "#d2f2e3", "s2": "#eefaf2", "pr": "#2bb98f", "pd": "#1f9a74", "deep": "#35564a", "ink2": "#6f9588"}, "blueberry": {"s1": "#e4dbf9", "s2": "#dbe7f9", "pr": "#8b6fd0", "pd": "#7157b8", "deep": "#474058", "ink2": "#837da0"}, "peach": {"s1": "#ffdfc9", "s2": "#ffd3d9", "pr": "#f07f52", "pd": "#d8632f", "deep": "#5c4542", "ink2": "#a07f7a"}, "sea": {"s1": "#d2ecf7", "s2": "#def5f1", "pr": "#3d9ec0", "pd": "#2b7f9e", "deep": "#355058", "ink2": "#70929c"}, "midnight": {"s1": "#10202e", "s2": "#123a3a", "pr": "#4fd1c5", "pd": "#38a89d", "deep": "#eaf4f4", "ink2": "#8fb3b8"}};
+  var DOTS = [{"k": "sakura", "g": "linear-gradient(135deg,#ffd9e6,#fff3e4)"}, {"k": "lemon", "g": "linear-gradient(135deg,#fff3c4,#ffdfae)"}, {"k": "mint", "g": "linear-gradient(135deg,#d2f2e3,#eefaf2)"}, {"k": "blueberry", "g": "linear-gradient(135deg,#e4dbf9,#dbe7f9)"}, {"k": "peach", "g": "linear-gradient(135deg,#ffdfc9,#ffd3d9)"}, {"k": "sea", "g": "linear-gradient(135deg,#d2ecf7,#def5f1)"}, {"k": "midnight", "g": "linear-gradient(135deg,#10202e,#123a3a)"}];
+  var LANG_VOICE = { zh:"zh-CN", zt:"zh-TW", en:"en-US", fr:"fr-FR", ru:"ru-RU", es:"es-ES", ar:"ar-SA" };
+
+  var CIRC = 2 * Math.PI * 88;
+  var prog = document.getElementById("prog");
+  prog.style.strokeDasharray = CIRC;
+  prog.style.strokeDashoffset = CIRC;
+
+  var S = {
+    state: "idle", cSec: 5, rSec: 10, goal: 15,
+    remain: 0, phaseDur: 0, phase: "contract",
+    reps: 0, elapsedMs: 0, lastBeepSec: 99, lastSpoke: 99,
+    lastTick: 0, timer: null
+  };
+  var lastSession = 0;
+  var curLang = "zh", curTheme = "sakura";
+
+  try {
+    var cfg = JSON.parse(localStorage.getItem("kegel_cfg") || "null");
+    if (cfg) {
+      S.cSec = cfg.c || 5; S.rSec = cfg.r || 10; S.goal = (typeof cfg.g === "number") ? cfg.g : 15;
+    }
+    curLang = localStorage.getItem("kegel_lang") || "zh";
+    if (!I18N[curLang]) curLang = "zh";
+    curTheme = localStorage.getItem("kegel_theme") || "sakura";
+    var okT = false;
+    for (var ti = 0; ti < DOTS.length; ti++) if (DOTS[ti].k === curTheme) okT = true;
+    if (!okT) curTheme = "sakura";
+  } catch (e) {}
+
+  ["beep","vib","tick3","voice"].forEach(function(id){
+    var el = document.getElementById(id);
+    try { if (localStorage.getItem("kegel_sw_" + id) === "0") el.checked = false; } catch (e) {}
+    el.addEventListener("change", function(){
+      try { localStorage.setItem("kegel_sw_" + id, el.checked ? "1" : "0"); } catch (e) {}
+    });
+  });
+
+  function t(k){ return I18N[curLang][k] || I18N.zh[k] || k; }
+  function saveCfg(){ try { localStorage.setItem("kegel_cfg", JSON.stringify({c:S.cSec,r:S.rSec,g:S.goal})); } catch (e) {} }
+
+  document.documentElement.setAttribute("data-theme", curTheme);
+
+  // ---------- 语言 ----------
+  var langSel = document.getElementById("langSel");
+  langSel.value = curLang;
+  langSel.addEventListener("change", function(){
+    curLang = langSel.value;
+    try { localStorage.setItem("kegel_lang", curLang); } catch (e) {}
+    applyLang();
+  });
+
+  function applyLang(){
+    var d = document.documentElement;
+    d.lang = curLang === "zt" ? "zh-TW" : curLang;
+    d.dir = (curLang === "ar") ? "rtl" : "ltr";
+    var map = { tTitle:"title", tSub:"sub", statRepsL:"statReps", statTimeL:"statTime",
+                streakCap:"streak", unitDay:"unitDay", weekCap:"weekCap", wkU1:"wkUnitT", wkU2:"wkUnitS",
+                labC:"setC", labR:"setR", labG:"setG", labBeep:"optBeep", labVib:"optVib",
+                labTick:"optTick", labVoice:"optVoice", pHintTop:"pHint", posterDownload:"pDown" };
+    for (var id in map) document.getElementById(id).textContent = t(map[id]);
+    document.getElementById("goalTip").textContent = t("tips");
+    document.title = t("title");
+    gVal.textContent = (S.goal === 0) ? t("unlimited") : S.goal;
+    render(); renderToday(); renderProgress();
+  }
+
+  // ---------- 主题 ----------
+  var dotsBox = document.getElementById("themeDots");
+  DOTS.forEach(function(d){
+    var b = document.createElement("button");
+    b.className = "dotBtn" + (d.k === curTheme ? " sel" : "");
+    b.type = "button";
+    b.setAttribute("aria-label", d.k);
+    var i = document.createElement("i");
+    i.style.background = d.g;
+    b.appendChild(i);
+    b.addEventListener("click", function(){
+      curTheme = d.k;
+      try { localStorage.setItem("kegel_theme", curTheme); } catch (e) {}
+      document.documentElement.setAttribute("data-theme", curTheme);
+      var all = dotsBox.querySelectorAll(".dotBtn");
+      for (var q = 0; q < all.length; q++) all[q].classList.remove("sel");
+      b.classList.add("sel");
+    });
+    dotsBox.appendChild(b);
+  });
+
+  // ---------- 语音 ----------
+  function speak(text, rate){
+    if (!document.getElementById("voice").checked) return;
+    var synth = window.speechSynthesis;
+    if (!synth) return;
+    try {
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang = LANG_VOICE[curLang] || "zh-CN";
+      u.rate = rate || 1.0;
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  // ---------- 声音 / 震动 ----------
+  function audioCtx(){
+    if (!window._ac) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) window._ac = new AC();
+    }
+    return window._ac;
+  }
+  function tone(freq, vol, dur){
+    if (!document.getElementById("beep").checked) return;
+    var ac = audioCtx(); if (!ac) return;
+    if (ac.state === "suspended") ac.resume();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol, ac.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + dur + 0.05);
+  }
+  function beep(freq){ tone(freq, 0.25, 0.35); }
+  function tickBeep(){
+    tone(1180, 0.14, 0.09);
+    if (document.getElementById("vib").checked && navigator.vibrate) navigator.vibrate(30);
+  }
+  function chime(){
+    var base = [660, 830, 990];
+    for (var i = 0; i < base.length; i++) {
+      (function(f, delay){ setTimeout(function(){ beep(f); }, delay); })(base[i], i * 220);
+    }
+  }
+  function vibrate(p){
+    if (document.getElementById("vib").checked && navigator.vibrate) navigator.vibrate(p);
+  }
+
+  // ---------- 记录 ----------
+  var DAY = 86400000;
+  var WK_GOAL = 5;
+
+  function dateKey(d){ return "kegel_" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function todayKey(){ return dateKey(new Date()); }
+  function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function dateFromKey(k){
+    var p = k.slice(6).split("-");
+    return new Date(+p[0], (+p[1]) - 1, +p[2]);
+  }
+  function loadRec(k){
+    try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : { count: 0, sets: 0 }; }
+    catch (e) { return { count: 0, sets: 0 }; }
+  }
+  function saveRec(k, rec){ try { localStorage.setItem(k, JSON.stringify(rec)); } catch (e) {} }
+  function buildMap(){
+    var map = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && /^kegel_\d+-\d+-\d+$/.test(k)) map[startOfDay(dateFromKey(k))] = loadRec(k);
+      }
+    } catch (e) {}
+    return map;
+  }
+  function addRecord(n){
+    if (n <= 0) return;
+    var k = todayKey();
+    var rec = loadRec(k);
+    rec.count += n; rec.sets += 1;
+    saveRec(k, rec);
+    renderToday(); renderProgress();
+  }
+  function boldPair(tpl, v1, v2, p1, p2){
+    var a = tpl.split(p1);
+    var b = a[1].split(p2);
+    return a[0] + "<b>" + v1 + "</b>" + b[0] + "<b>" + v2 + "</b>" + b[1];
+  }
+  function renderToday(){
+    var rec = loadRec(todayKey());
+    document.getElementById("todayLine").innerHTML = boldPair(t("todayTpl"), rec.count, rec.sets, "{c}", "{s}");
+  }
+  function calcStreak(){
+    var map = buildMap();
+    var tnow = startOfDay(new Date());
+    var cur = (map[tnow] && map[tnow].count > 0) ? tnow : tnow - DAY;
+    var n = 0;
+    while (map[cur] && map[cur].count > 0) { n++; cur -= DAY; }
+    return n;
+  }
+  function calcWeek(){
+    var map = buildMap();
+    var now = new Date();
+    var dow = (now.getDay() + 6) % 7;
+    var mon = startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow));
+    var cnt = 0, sets = 0, days = 0;
+    for (var i = 0; i < 7; i++) {
+      var r = map[mon + i * DAY];
+      if (r) { cnt += r.count || 0; sets += r.sets || 0; if ((r.count || 0) > 0) days++; }
+    }
+    return { cnt: cnt, sets: sets, days: days };
+  }
+  function renderProgress(){
+    var s = calcStreak();
+    var w = calcWeek();
+    document.getElementById("streakV").textContent = s;
+    document.getElementById("wkV").textContent = w.cnt;
+    document.getElementById("wkS").textContent = w.sets;
+    document.getElementById("wkbar").innerHTML = boldPair(t("wkTpl"), w.days, WK_GOAL, "{d}", "{g}");
+    var map = buildMap();
+    var fl = document.getElementById("flames");
+    fl.innerHTML = "";
+    var tnow = startOfDay(new Date());
+    var WD = t("WD");
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(tnow - i * DAY);
+      var on = !!(map[tnow - i * DAY] && map[tnow - i * DAY].count > 0);
+      var cell = document.createElement("span");
+      cell.className = "flame" + (on ? " on" : "") + (i === 0 ? " today" : "");
+      cell.textContent = WD[(d.getDay() + 6) % 7];
+      fl.appendChild(cell);
+    }
+  }
+
+  // ---------- 渲染 ----------
+  var elPhase = document.getElementById("phase");
+  var elCount = document.getElementById("count");
+  var elReps  = document.getElementById("reps");
+  var elElap  = document.getElementById("elapsed");
+  var elHint  = document.getElementById("hint");
+  var elDone  = document.getElementById("doneMsg");
+  var gVal    = document.getElementById("gVal");
+  var mainBtn = document.getElementById("mainBtn");
+  var stopBtn = document.getElementById("stopBtn");
+  var shareBtn = document.getElementById("shareBtn");
+
+  function setRing(ratio, cls){
+    prog.style.strokeDashoffset = CIRC * (1 - ratio);
+    prog.classList.toggle("contract", cls === "contract");
+  }
+  function fmt(ms){
+    var s = Math.floor(ms / 1000);
+    var m = Math.floor(s / 60); s = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function render(){
+    if (S.state === "idle") {
+      elPhase.textContent = t("phReady"); elPhase.className = "phase idle";
+      elCount.textContent = "0"; elHint.textContent = t("hintIdle");
+      setRing(0, "");
+    } else if (S.state === "done") {
+      elPhase.textContent = t("phDone"); elPhase.className = "phase done";
+      elCount.textContent = S.reps; elHint.textContent = t("hintDone");
+      setRing(1, "");
+    } else if (S.state === "ready" || S.state === "paused") {
+      elPhase.textContent = S.state === "ready" ? t("phReady") : t("phPaused");
+      elPhase.className = "phase idle";
+      elCount.textContent = Math.ceil(S.remain / 1000);
+      elHint.textContent = S.state === "ready" ? t("hintReady") : t("hintPaused");
+      setRing(S.phaseDur ? S.remain / S.phaseDur : 0, S.phase);
+    } else {
+      var isC = S.state === "contract";
+      elPhase.textContent = isC ? t("phContract") : t("phRelax");
+      elPhase.className = "phase " + (isC ? "contract" : "relax");
+      elCount.textContent = Math.ceil(S.remain / 1000);
+      elHint.textContent = isC ? t("hintContract") : t("hintRelax");
+      setRing(S.remain / S.phaseDur, S.state);
+    }
+    elReps.textContent = S.reps;
+    elElap.textContent = fmt(S.elapsedMs);
+  }
+
+  function enterReady(){
+    S.state = "ready"; S.phase = "contract";
+    S.phaseDur = 3000; S.remain = 3000; S.lastBeepSec = 99; S.lastSpoke = 99;
+    speak(t("spReady"), 1.0);
+    render();
+  }
+  function startPhase(name){
+    S.state = name; S.phase = name;
+    S.phaseDur = (name === "contract" ? S.cSec : S.rSec) * 1000;
+    S.remain = S.phaseDur;
+    S.lastBeepSec = 99; S.lastSpoke = 99;
+    if (name === "contract") { beep(880); vibrate([120, 60, 120]); speak(t("spContract"), 1.0); }
+    else { beep(520); vibrate(80); speak(t("spRelax"), 1.0); }
+    render();
+  }
+
+  function tick(){
+    var now = Date.now();
+    var dt = now - S.lastTick; S.lastTick = now;
+    if (S.state === "idle" || S.state === "paused" || S.state === "done") return;
+    S.elapsedMs += dt;
+    S.remain -= dt;
+    if (S.remain <= 0) {
+      if (S.state === "ready") { startPhase("contract"); return; }
+      if (S.state === "contract") { startPhase("relax"); return; }
+      S.reps += 1;
+      speak(t("spGood").replace("{n}", S.reps), 1.0);
+      render();
+      if (S.goal > 0 && S.reps >= S.goal) { autoFinish(); return; }
+      startPhase("contract");
+      return;
+    }
+    var cur = Math.ceil(S.remain / 1000);
+    if (S.state === "ready" || S.state === "contract" || S.state === "relax") {
+      if (cur !== S.lastSpoke) {
+        S.lastSpoke = cur;
+        speak(cur, 1.25);
+      }
+      if ((S.state === "contract" || S.state === "relax") && cur <= 3 && cur > 0 && cur !== S.lastBeepSec) {
+        S.lastBeepSec = cur;
+        if (document.getElementById("tick3").checked) tickBeep();
+      }
+    }
+    render();
+  }
+
+  function runLoop(){
+    if (S.timer) return;
+    S.lastTick = Date.now();
+    S.timer = setInterval(tick, 100);
+  }
+  function stopLoop(){ if (S.timer) { clearInterval(S.timer); S.timer = null; } }
+
+  function autoFinish(){
+    stopLoop();
+    S.state = "done";
+    lastSession = S.reps;
+    chime();
+    vibrate([200, 90, 200, 90, 400]);
+    addRecord(S.reps);
+    speak(t("spGood").replace("{n}", S.reps), 1.0);
+    elDone.textContent = t("doneTpl").replace("{n}", S.reps);
+    render();
+    setButtons("done");
+  }
+
+  window.mainClick = function(){
+    var synth = window.speechSynthesis;
+    if (synth && synth.resume) { try { synth.resume(); } catch (e) {} }
+    if (S.state === "idle" || S.state === "done") {
+      elDone.textContent = "";
+      lastSession = 0;
+      S.reps = 0; S.elapsedMs = 0; S.remain = 0; S.phaseDur = 0; S.lastBeepSec = 99; S.lastSpoke = 99;
+      enterReady(); runLoop(); setButtons("pause");
+    } else if (S.state === "paused") {
+      S.lastTick = Date.now(); runLoop();
+      S.state = S.phase; render(); setButtons("pause");
+    } else if (S.state === "ready" || S.state === "contract" || S.state === "relax") {
+      S.phase = S.state;
+      stopLoop(); S.state = "paused";
+      if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      render(); setButtons("resume");
+    }
+  };
+
+  window.stopClick = function(){
+    var n = S.reps;
+    stopLoop();
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    S.state = "idle"; S.phase = "contract";
+    S.reps = 0; S.elapsedMs = 0; S.remain = 0; S.phaseDur = 0; S.lastBeepSec = 99;
+    addRecord(n);
+    render();
+    setButtons("start");
+    if (n > 0) {
+      lastSession = n;
+      shareBtn.classList.remove("disabled");
+      elDone.textContent = t("stopTpl").replace("{n}", n);
+    } else {
+      elDone.textContent = "";
+    }
+  };
+
+  function setButtons(mode){
+    if (mode === "start") {
+      mainBtn.textContent = t("btnStart"); mainBtn.className = "btn btn-main";
+      stopBtn.textContent = t("btnStop"); stopBtn.classList.add("disabled");
+      shareBtn.classList.add("disabled");
+      document.getElementById("settings").classList.remove("disabled");
+    } else if (mode === "pause") {
+      mainBtn.textContent = t("btnPause"); mainBtn.className = "btn btn-pause";
+      stopBtn.classList.remove("disabled");
+      shareBtn.classList.add("disabled");
+      document.getElementById("settings").classList.add("disabled");
+    } else if (mode === "resume") {
+      mainBtn.textContent = t("btnResume"); mainBtn.className = "btn btn-main";
+      stopBtn.classList.remove("disabled");
+      shareBtn.classList.add("disabled");
+      document.getElementById("settings").classList.add("disabled");
+    } else if (mode === "done") {
+      mainBtn.textContent = t("btnAgain"); mainBtn.className = "btn btn-main";
+      stopBtn.textContent = t("btnStop"); stopBtn.classList.remove("disabled");
+      shareBtn.classList.remove("disabled");
+      document.getElementById("settings").classList.add("disabled");
+    }
+  }
+
+  window.adj = function(k, d){
+    if (S.state !== "idle") return;
+    if (k === "c") S.cSec = Math.min(20, Math.max(2, S.cSec + d));
+    if (k === "r") S.rSec = Math.min(30, Math.max(3, S.rSec + d));
+    if (k === "g") S.goal = Math.min(100, Math.max(0, S.goal + d));
+    document.getElementById("cVal").textContent = S.cSec;
+    document.getElementById("rVal").textContent = S.rSec;
+    gVal.textContent = (S.goal === 0) ? t("unlimited") : S.goal;
+    saveCfg();
+  };
+
+  // ---------- 海报 ----------
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h);
+    ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+  function generatePoster(){
+    var canvas = document.getElementById("posterCanvas");
+    var ctx = canvas.getContext("2d");
+    var W = 750, H = 1200;
+    canvas.width = W; canvas.height = H;
+    var th = TH[curTheme] || TH.sakura;
+
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, th.s1); bg.addColorStop(1, th.s2);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = "rgba(255,255,255,.28)";
+    ctx.beginPath(); ctx.arc(60, 90, 120, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(700, 210, 90, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(680, 1130, 110, 0, Math.PI * 2); ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = th.deep;
+    ctx.font = "700 44px sans-serif";
+    ctx.fillText(t("title"), W / 2, 130);
+
+    var d = new Date();
+    var dateStr = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    ctx.fillStyle = th.ink2;
+    ctx.font = "400 28px sans-serif";
+    ctx.fillText(dateStr, W / 2, 180);
+
+    ctx.fillStyle = "rgba(255,255,255,.94)";
+    ctx.shadowColor = "rgba(0,0,0,.10)";
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 8;
+    roundRect(ctx, 40, 230, W - 80, 400, 32);
+    ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    ctx.fillStyle = th.pr;
+    ctx.font = "700 150px sans-serif";
+    ctx.fillText(String(lastSession), W / 2, 440);
+    ctx.fillStyle = th.ink2;
+    ctx.font = "400 30px sans-serif";
+    ctx.fillText(t("wkUnitT"), W / 2, 495);
+    ctx.fillStyle = th.deep;
+    ctx.font = "700 30px sans-serif";
+    ctx.fillText(t("pSession"), W / 2, 570);
+
+    var rec = loadRec(todayKey());
+    var stats = [
+      { v: rec.count + " " + t("wkUnitT"), l: t("pToday") },
+      { v: calcStreak() + " " + t("unitDay"), l: t("pStreak") },
+      { v: calcWeek().cnt + " " + t("wkUnitT"), l: t("pWeek") }
+    ];
+    var colW = (W - 80) / 3;
+    stats.forEach(function(s, i){
+      var cx = 40 + colW * i + colW / 2;
+      ctx.fillStyle = th.pd;
+      ctx.font = "700 42px sans-serif";
+      ctx.fillText(s.v, cx, 760);
+      ctx.fillStyle = th.ink2;
+      ctx.font = "400 26px sans-serif";
+      ctx.fillText(s.l, cx, 810);
+    });
+
+    ctx.strokeStyle = "rgba(0,0,0,.10)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(80, 880); ctx.lineTo(W - 80, 880); ctx.stroke();
+
+    var Q = t("Q");
+    ctx.fillStyle = th.deep;
+    ctx.font = "700 38px sans-serif";
+    ctx.fillText(Q[Math.floor(Math.random() * Q.length)], W / 2, 970);
+
+    ctx.fillStyle = th.ink2;
+    ctx.font = "400 26px sans-serif";
+    ctx.fillText(t("pFoot"), W / 2, 1120);
+
+    return canvas.toDataURL("image/png");
+  }
+
+  var modal = document.getElementById("posterModal");
+  shareBtn.textContent = t("btnShare");
+  shareBtn.addEventListener("click", function(){
+    var url = generatePoster();
+    document.getElementById("posterImg").src = url;
+    var a = document.getElementById("posterDownload");
+    a.href = url;
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+  });
+  function closePoster(){
+    modal.style.display = "none";
+    document.body.style.overflow = "";
+  }
+  document.getElementById("posterClose").addEventListener("click", closePoster);
+  modal.addEventListener("click", function(e){ if (e.target === modal) closePoster(); });
+
+  window.__openPoster = function(){ shareBtn.click(); };
+  window.__S = S;
+
+  applyLang();
+  setButtons("start");
+})();
+</script>
+</body>
+</html>
