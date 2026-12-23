@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" dir="ltr" data-theme="sakura">
+<html lang="zh-CN" dir="ltr" data-theme="midnight">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffd9e6">
+<meta name="theme-color" content="#10202e">
 <title>小小训练节拍器</title>
 <!-- 社交平台/微信分享卡片（部署后把 your-domain 换成真实域名，cover.png 换成公网封面图地址） -->
 <meta property="og:type" content="website">
@@ -28,21 +28,29 @@
   [data-theme='peach']{--bg1:#ffdfc9;--bg2:#ffdcd0;--bg3:#ffd3d9;--ink:#5c4542;--ink2:#a07f7a;--accent:#f07f52;--accent-d:#d8632f;--gold:#c98a12;--warn:#e8963c;--relaxc:#2fb8a6;--card:rgba(255,255,255,.6);--line:rgba(60,40,50,.12);--track:rgba(60,40,50,.10);--btn-t:#ffffff}
   [data-theme='sea']{--bg1:#d2ecf7;--bg2:#d9f0ef;--bg3:#def5f1;--ink:#355058;--ink2:#70929c;--accent:#3d9ec0;--accent-d:#2b7f9e;--gold:#b07f0a;--warn:#e8963c;--relaxc:#2fb8a6;--card:rgba(255,255,255,.6);--line:rgba(60,40,50,.12);--track:rgba(60,40,50,.10);--btn-t:#ffffff}
   [data-theme='midnight']{--bg1:#10202e;--bg2:#16303f;--bg3:#123a3a;--ink:#eaf4f4;--ink2:#8fb3b8;--accent:#4fd1c5;--accent-d:#38a89d;--gold:#f6e05e;--warn:#f6ad55;--relaxc:#4fd1c5;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.10);--track:rgba(255,255,255,.10);--btn-t:#06282c}
+  html {
+    background-color: var(--bg2);
+    background-image: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: cover;
+    transition: background 0.5s, color 0.3s;
+  }
   body {
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans Arabic", sans-serif;
-    background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
-    background-attachment: fixed;
     color: var(--ink);
     min-height: 100vh; min-height: 100dvh;
     display: flex; flex-direction: column; align-items: center;
     padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
              calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-    transition: background 0.5s, color 0.3s;
+    transition: color 0.3s;
   }
   .wrap { margin: auto 0; width: 100%; max-width: 420px;
           display: flex; flex-direction: column; align-items: center; }
+  @media (min-width: 760px) { .wrap { max-width: 620px; } }
 
   h1 { font-size: 21px; font-weight: 600; letter-spacing: 2px; text-align: center; }
+  @media (min-width: 760px) { h1 { font-size: 24px; } }
   .sub { font-size: 14px; color: var(--ink2); margin-top: 6px; text-align: center; }
 
   .topbar { margin-top: 12px; width: 100%; display: flex; gap: 10px;
@@ -57,8 +65,9 @@
               border: 2px solid rgba(255,255,255,.75); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
   .dotBtn.sel i { outline: 3px solid var(--accent-d); outline-offset: 2px; }
 
-  .stage { margin-top: 14px; width: min(72vw, 300px); height: min(72vw, 300px);
+  .stage { margin-top: 14px; width: min(82vw, 300px); height: min(82vw, 300px);
            position: relative; display: flex; align-items: center; justify-content: center; }
+  @media (min-width: 760px) { .stage { width: 330px; height: 330px; } }
   .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
   .ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
   .ring .track { stroke: var(--track); }
@@ -73,42 +82,44 @@
   .count { font-size: 58px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
   .hint { font-size: 14px; color: var(--ink2); margin-top: 4px; max-width: 260px; margin-inline: auto; }
 
-  .stats { margin-top: 14px; display: flex; gap: 12px; }
+  .stats { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
   .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-          padding: 10px 20px; text-align: center; min-width: 104px; }
+          padding: 10px 20px; text-align: center; flex: 1 1 120px; max-width: 200px; min-width: 0; }
   .stat .v { font-size: 27px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .stat .l { font-size: 13px; color: var(--ink2); margin-top: 3px; }
 
-  .today { margin-top: 10px; font-size: 14px; color: var(--ink2); text-align: center;
+  .dayline { margin-top: 10px; font-size: 14px; color: var(--ink2); text-align: center;
            background: var(--card); border: 1px solid var(--line);
            border-radius: 12px; padding: 8px 16px; }
-  .today b { color: var(--accent-d); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dayline b { color: var(--accent-d); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  .progress { margin-top: 10px; width: 100%; display: flex; flex-direction: column; gap: 10px; }
-  @media (min-width: 520px) { .progress { flex-direction: row; } }
+  .progress { margin-top: 10px; width: 100%; display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .progress { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .card { flex: 1 1 0; min-width: 0; background: var(--card); border: 1px solid var(--line);
           border-radius: 12px; padding: 10px 14px; }
   .card .cap { font-size: 13px; color: var(--ink2); text-align: center; margin-bottom: 8px; }
   .card .num { font-size: 22px; font-weight: 700; color: var(--accent-d); text-align: center; font-variant-numeric: tabular-nums; }
   .card .num small { font-size: 12px; color: var(--ink2); font-weight: 400; margin-inline: 2px; }
-  .flames { display: flex; justify-content: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .flame { width: 24px; height: 24px; border-radius: 7px; font-size: 12px; line-height: 24px;
-           text-align: center; background: var(--track); color: var(--ink2); }
+  .flames { display: flex; justify-content: center; align-items: center; gap: 4px;
+            margin-top: 8px; flex-wrap: nowrap; width: 100%; }
+  .flame { flex: 1 1 0; min-width: 0; max-width: 30px; height: 26px; border-radius: 7px;
+           font-size: 12px; line-height: 26px; text-align: center; overflow: hidden;
+           background: var(--track); color: var(--ink2); }
   .flame.on { background: var(--accent); color: var(--btn-t); }
-  .flame.today { outline: 2px solid var(--accent-d); }
+  .flame.today { box-shadow: inset 0 0 0 2px var(--accent-d); }
   .wkbar { font-size: 13px; color: var(--ink2); text-align: center; margin-top: 8px; }
   .wkbar b { color: var(--accent-d); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  .settings { margin-top: 14px; width: 100%; display: flex; flex-direction: column; gap: 10px;
-              align-items: stretch; background: var(--card); border-radius: 14px; padding: 12px 14px;
+  .settings { margin-top: 14px; width: 100%; display: grid; gap: 10px; grid-template-columns: 1fr;
+              background: var(--card); border-radius: 14px; padding: 12px 14px;
               border: 1px solid var(--line); }
   .set { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .set .lab { flex: 1 1 auto; text-align: start; font-size: 13px; color: var(--ink2); }
   .stepper { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
-  @media (min-width: 520px) {
-    .settings { flex-direction: row; gap: 14px; align-items: center; }
-    .set { flex-direction: column; align-items: center; text-align: center; flex: 1 1 0; }
-    .set .lab { text-align: center; }
+  @media (min-width: 760px) {
+    .settings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .set { flex-direction: column; align-items: center; text-align: center; }
+    .set .lab { text-align: center; flex: 0 0 auto; }
   }
   .stepper button { width: 44px; height: 44px; border-radius: 50%; border: none;
                     background: var(--accent); color: var(--btn-t);
@@ -116,10 +127,15 @@
   .stepper button:active { transform: scale(0.92); }
   .stepper .val { font-size: 19px; font-weight: 700; min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 
+  html[data-script="lat"] .phase, html[data-script="lat"] h1,
+  html[data-script="lat"] .btn { letter-spacing: 1px; }
+  html[data-script="ar"] .phase, html[data-script="ar"] h1,
+  html[data-script="ar"] .btn { letter-spacing: 0; }
+
   .sound { margin-top: 12px; font-size: 14px; color: var(--ink2); display: flex; gap: 14px;
            flex-wrap: wrap; justify-content: center; }
   .sound label { display: flex; align-items: center; gap: 6px; cursor: pointer; min-height: 36px; }
-  .sound input { width: 18px; height: 18px; }
+  .sound input { width: 18px; height: 18px; accent-color: var(--accent); }
 
   .btns { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .btn { border: none; border-radius: 999px; cursor: pointer; font-size: 18px; font-weight: 600;
@@ -132,7 +148,7 @@
   .btn-stop { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
   .disabled { opacity: 0.45; pointer-events: none; }
 
-  .done { color: var(--gold); font-size: 15px; font-weight: 600; min-height: 22px;
+  .doneMsg { color: var(--gold); font-size: 15px; font-weight: 600; min-height: 22px;
           margin-top: 12px; text-align: center; line-height: 1.5; }
   .goal { margin-top: 12px; font-size: 13px; color: var(--ink2); text-align: center; line-height: 1.7; }
 
@@ -186,7 +202,7 @@
       <div class="stat"><div class="v" id="elapsed">00:00</div><div class="l" id="statTimeL"></div></div>
     </div>
 
-    <div class="today" id="todayLine"></div>
+    <div class="dayline" id="todayLine"></div>
 
     <div class="progress">
       <div class="card">
@@ -240,7 +256,7 @@
       <button class="btn btn-share disabled" id="shareBtn"></button>
       <button class="btn btn-stop disabled" id="stopBtn" onclick="stopClick()"></button>
     </div>
-    <div class="done" id="doneMsg"></div>
+    <div class="doneMsg" id="doneMsg"></div>
 
     <div class="goal" id="goalTip"></div>
   </div>
@@ -278,7 +294,7 @@
     lastTick: 0, timer: null
   };
   var lastSession = 0;
-  var curLang = "zh", curTheme = "sakura";
+  var curLang = "zh", curTheme = "midnight";
 
   try {
     var cfg = JSON.parse(localStorage.getItem("kegel_cfg") || "null");
@@ -287,10 +303,10 @@
     }
     curLang = localStorage.getItem("kegel_lang") || "zh";
     if (!I18N[curLang]) curLang = "zh";
-    curTheme = localStorage.getItem("kegel_theme") || "sakura";
+    curTheme = localStorage.getItem("kegel_theme") || "midnight";
     var okT = false;
     for (var ti = 0; ti < DOTS.length; ti++) if (DOTS[ti].k === curTheme) okT = true;
-    if (!okT) curTheme = "sakura";
+    if (!okT) curTheme = "midnight";
   } catch (e) {}
 
   ["beep","vib","tick3","voice"].forEach(function(id){
@@ -319,6 +335,8 @@
     var d = document.documentElement;
     d.lang = curLang === "zt" ? "zh-TW" : curLang;
     d.dir = (curLang === "ar") ? "rtl" : "ltr";
+    d.setAttribute("data-script", (curLang === "zh" || curLang === "zt") ? "cjk"
+                              : (curLang === "ar" ? "ar" : "lat"));
     var map = { tTitle:"title", tSub:"sub", statRepsL:"statReps", statTimeL:"statTime",
                 streakCap:"streak", unitDay:"unitDay", weekCap:"weekCap", wkU1:"wkUnitT", wkU2:"wkUnitS",
                 labC:"setC", labR:"setR", labG:"setG", labBeep:"optBeep", labVib:"optVib",
@@ -327,6 +345,19 @@
     document.getElementById("goalTip").textContent = t("tips");
     document.title = t("title");
     gVal.textContent = (S.goal === 0) ? t("unlimited") : S.goal;
+    // 按钮文字按当前语种刷新：先用任意语种匹配出语义键，再换成当前语种
+    var BKEYS = ["btnStart", "btnPause", "btnResume", "btnStop", "btnAgain", "btnShare"];
+    ["mainBtn", "stopBtn", "shareBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var cur = (el.textContent || "").trim();
+      if (!cur) return;
+      for (var lg in I18N) {
+        for (var bi = 0; bi < BKEYS.length; bi++) {
+          if (I18N[lg][BKEYS[bi]] === cur) { el.textContent = t(BKEYS[bi]); return; }
+        }
+      }
+    });
     render(); renderToday(); renderProgress();
   }
 
@@ -691,7 +722,7 @@
     var ctx = canvas.getContext("2d");
     var W = 750, H = 1200;
     canvas.width = W; canvas.height = H;
-    var th = TH[curTheme] || TH.sakura;
+    var th = TH[curTheme] || TH.midnight;
 
     var bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, th.s1); bg.addColorStop(1, th.s2);
